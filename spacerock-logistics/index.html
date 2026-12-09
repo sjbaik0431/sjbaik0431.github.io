@@ -51,11 +51,13 @@ table{width:100%;font-size:13px;border-collapse:collapse}th{padding:8px 10px;tex
 .sbar select{padding:8px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;font-family:var(--f);background:var(--bg1);color:var(--t1)}
 </style>
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; frame-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="guide.css?v=3">
 </head>
 <body>
 <div class="wrap">
 <div class="hdr"><div><div style="font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px">Space Rock Operations</div><div style="font-size:20px;font-weight:600">㈜스페이스락 종합 운영 대시보드</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:500" id="dD"></div><div style="font-size:22px;font-weight:600;color:var(--t2)" id="tD"></div></div></div>
+<div class="guide-entry"><button type="button" class="btn btn-p" id="guide-open">설명 듣기</button></div>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 </div>
@@ -64,6 +66,8 @@ table{width:100%;font-size:13px;border-collapse:collapse}th{padding:8px 10px;tex
 <script src="geometry.js?v=2"></script>
 <script src="logistics.js?v=2"></script>
 <script>
+var guideSimulation=window.parent!==window && new URLSearchParams(location.search).get('guide')==='1';
+if(guideSimulation) document.documentElement.classList.add('guide-simulation');
 var S={tab:'overview',showForm:{},nextId:100,search:{},filter:{},
 projects:[{id:1,name:"검증 현장 A",client:"가상 발주처",status:"진행중",phase:"설치준비",dDay:"2027-01-15",budget:100,items:"검증용 자재",team:2,location:"검증 현장 A",progress:10,priority:"mid"}],
 equipment:[{id:2,type:"가상 프레임",total:60,deployed:5,maint:2,code:"F01",kg:30},{id:3,type:"가상 패널",total:100,deployed:10,maint:0,code:"P01",kg:12}],
@@ -74,8 +78,10 @@ people:[{id:6,name:"검증 운전자 A",role:"운전기사",site:"검증 창고"
 {id:7,name:"검증 운전자 B",role:"운전기사",site:"검증 창고",status:"대기"},
 {id:8,name:"검증 작업자 A",role:"현장기사",site:"검증 창고",status:"대기"},
 {id:9,name:"검증 작업자 B",role:"현장기사",site:"검증 창고",status:"대기"}]};
-try{var ld=localStorage.getItem('spacerock-logistics-demo-v1');if(ld)Object.assign(S,JSON.parse(ld))}catch(e){}
+var ld=null;
+if(!guideSimulation){try{ld=localStorage.getItem('spacerock-logistics-demo-v1');if(ld)Object.assign(S,JSON.parse(ld))}catch(e){}}
 function sv(next){
+  if(guideSimulation) return;
   var before = localStorage.getItem('spacerock-logistics-demo-v1');
   if(before !== (ld ?? null)) throw Error('다른 탭에서 데이터가 변경되었습니다. 새로고침한 뒤 다시 시도하세요.');
   var value = JSON.stringify(next || S);
@@ -214,5 +220,7 @@ clk();setInterval(clk,30000);R();
 
 
 
+<script src="guide-scenes.js?v=3"></script>
+<script src="guide.js?v=3"></script>
 </body>
 </html>

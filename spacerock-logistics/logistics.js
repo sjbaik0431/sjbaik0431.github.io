@@ -231,7 +231,9 @@ const Logistics = (() => {
       const link = document.createElement('a');
       link.download = name;
       link.href = image.toDataURL();
+      document.body.append(link);
       link.click();
+      link.remove();
     }
     $('template').onclick = () => downloadSample(sample(), 'A-01.png');
     $('geometry-template').onclick = () => downloadSample(DrawingGeometry.sample(), 'G-01.png');
