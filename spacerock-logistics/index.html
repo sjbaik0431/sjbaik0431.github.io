@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>㈜스페이스락 종합 운영 대시보드</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg1:#fff;--bg2:#f9fafb;--bg3:#f3f4f6;--t1:#111827;--t2:#6b7280;--t3:#9ca3af;--bd:#e5e7eb;--bd2:#d1d5db;--r:8px;--rl:12px;--f:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans KR',sans-serif;--accent:#2563eb;--danger:#dc2626;--success:#059669;--warn:#d97706;--purple:#7c3aed}
+@media(prefers-color-scheme:dark){:root{--bg1:#1f2937;--bg2:#111827;--bg3:#0f172a;--t1:#f9fafb;--t2:#9ca3af;--t3:#6b7280;--bd:#374151;--bd2:#4b5563}}
+body{font-family:var(--f);background:var(--bg3);color:var(--t1);min-height:100vh}
+.wrap{max-width:1020px;margin:0 auto;padding:16px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.tab{padding:8px 14px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--t3);border-bottom:2px solid transparent;white-space:nowrap;font-family:var(--f);transition:.2s}
+.tab.on{color:var(--t1);border-bottom-color:var(--t1);font-weight:600}.tab:hover{color:var(--t1)}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:768px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+@media(max-width:480px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.mt{background:var(--bg2);border-radius:var(--r);padding:12px 16px}
+.mt-l{font-size:12px;color:var(--t3);margin-bottom:4px}.mt-v{font-size:22px;font-weight:600}.mt-s{font-size:11px;color:var(--t2);margin-top:2px}
+.cd{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--rl);padding:16px 20px;margin-bottom:12px}
+.cd-t{font-size:13px;font-weight:600;color:var(--t2);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.bd{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.rw{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);gap:8px}.rw:last-child{border-bottom:none}
+.pg{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;flex:1}.pg-b{height:100%;border-radius:3px;transition:width .4s}
+table{width:100%;font-size:13px;border-collapse:collapse}th{padding:8px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--t2);border-bottom:1px solid var(--bd2)}td{padding:8px 10px;border-bottom:1px solid var(--bd)}
+.btn{padding:6px 14px;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--bd);background:var(--bg1);color:var(--t1);font-family:var(--f)}.btn:hover{background:var(--bg2)}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-p:hover{opacity:.9}
+.btn-d{background:var(--danger);color:#fff;border-color:var(--danger);font-size:11px;padding:3px 8px}.btn-d:hover{opacity:.9}
+.form{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rl);padding:20px;margin-bottom:16px}
+.form-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-full{grid-column:1/-1}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:12px;font-weight:500;color:var(--t2)}
+.fg input,.fg select,.fg textarea{padding:8px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;font-family:var(--f);background:var(--bg1);color:var(--t1);outline:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.fg textarea{resize:vertical;min-height:60px}.fg select{appearance:auto}
+.file-up{border:2px dashed var(--bd2);border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;position:relative}
+.file-up:hover{border-color:var(--accent)}.file-up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-list{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.file-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--bg2);border:1px solid var(--bd);border-radius:4px;font-size:11px}
+.file-tag .x{cursor:pointer;color:var(--danger);font-weight:bold}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:999}
+.modal{background:var(--bg1);border-radius:var(--rl);padding:24px;max-width:360px;width:90%;text-align:center}
+.modal p{margin-bottom:16px;font-size:14px}.modal-btns{display:flex;gap:8px;justify-content:center}
+.empty{text-align:center;padding:24px;color:var(--t3);font-size:13px}
+.sbar{display:flex;gap:8px;margin-bottom:12px}
+.sbar input{flex:1;padding:8px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;font-family:var(--f);background:var(--bg1);color:var(--t1);outline:none}
+.sbar select{padding:8px 12px;border:1px solid var(--bd);border-radius:var(--r);font-size:13px;font-family:var(--f);background:var(--bg1);color:var(--t1)}
+</style>
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+</head>
+<body>
+<div class="wrap">
+<div class="hdr"><div><div style="font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px">Space Rock Operations</div><div style="font-size:20px;font-weight:600">㈜스페이스락 종합 운영 대시보드</div></div><div style="text-align:right"><div style="font-size:14px;font-weight:500" id="dD"></div><div style="font-size:22px;font-weight:600;color:var(--t2)" id="tD"></div></div></div>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+</div>
+<div id="mdl"></div>
+<script src="ocr/tesseract.min.js"></script>
+<script src="logistics.js"></script>
+<script>
+var S={tab:'overview',showForm:{},nextId:100,search:{},filter:{},
+projects:[{id:1,name:"검증 현장 A",client:"가상 발주처",status:"진행중",phase:"설치준비",dDay:"2027-01-15",budget:100,items:"검증용 자재",team:2,location:"검증 현장 A",progress:10,priority:"mid"}],
+equipment:[{id:2,type:"가상 프레임",total:60,deployed:5,maint:2,code:"F01",kg:30},{id:3,type:"가상 패널",total:100,deployed:10,maint:0,code:"P01",kg:12}],
+vehicles:[{id:4,name:"검증 차량 A",plate:"DEMO-A",status:"대기",driver:"",dest:"",eta:"",capacity:600},{id:5,name:"검증 차량 B",plate:"DEMO-B",status:"대기",driver:"",dest:"",eta:"",capacity:1000}],
+schedule:[],
+finance:[],
+people:[]};
+try{var ld=localStorage.getItem('spacerock-logistics-demo-v1');if(ld)Object.assign(S,JSON.parse(ld))}catch(e){}
+function sv(){try{localStorage.setItem('spacerock-logistics-demo-v1',JSON.stringify(S))}catch(e){}}
+var dn=['일','월','화','수','목','금','토'];
+function fd(d){var x=new Date(d);return x.getFullYear()+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+String(x.getDate()).padStart(2,'0')}
+function dd(d){return Math.ceil((new Date(d)-new Date())/864e5)}
+function ni(){return ++S.nextId}
+function bg(t,b,c){return '<span class="bd" style="background:'+b+';color:'+c+'">'+t+'</span>'}
+function pg(v,c){return '<div class="pg"><div class="pg-b" style="width:'+v+'%;background:'+(c||'#2563eb')+'"></div></div>'}
+function sb(s){return{진행중:"#dcfce7",운행중:"#dcfce7",계약완료:"#dbeafe",대기:"#dbeafe",입찰중:"#fef9c3",예약:"#fef9c3",정비중:"#fee2e2",현장투입:"#dcfce7",사무실근무:"#dbeafe",운송중:"#fef9c3",휴가:"#f3f4f6"}[s]||"#f3f4f6"}
+function sf(s){return{진행중:"#166534",운행중:"#166534",계약완료:"#1e40af",대기:"#1e40af",입찰중:"#854d0e",예약:"#854d0e",정비중:"#991b1b",현장투입:"#166534",사무실근무:"#1e40af",운송중:"#854d0e",휴가:"#374151"}[s]||"#374151"}
+function tb(t){return{설치:"#059669",준비:"#2563eb",회의:"#7c3aed",물류:"#d97706",설계:"#0891b2",제안:"#4f46e5",안전:"#dc2626"}[t]||"#6b7280"}
+function pb(p){return{high:"#dc2626",mid:"#f59e0b"}[p]||"#6b7280"}
+function pl(p){return{high:"긴급",mid:"보통"}[p]||"일반"}
+function dc(n){return n<=10?"#dc2626":n<=30?"#f59e0b":"#2563eb"}
+function mt(l,v,s,a){return '<div class="mt"><div class="mt-l">'+l+'</div><div class="mt-v" style="color:'+(a||'var(--t1)')+'">'+v+'</div>'+(s?'<div class="mt-s">'+s+'</div>':'')+'</div>'}
+function cfm(msg,fn){document.getElementById('mdl').innerHTML='<div class="overlay" onclick="if(event.target===this)cm()"><div class="modal"><p>'+msg+'</p><div class="modal-btns"><button class="btn" onclick="cm()">취소</button><button class="btn btn-d" style="padding:6px 14px;font-size:13px" id="cfmBtn">삭제</button></div></div></div>';document.getElementById('cfmBtn').onclick=function(){fn();cm()}}
+function cm(){document.getElementById('mdl').innerHTML=''}
+function tf(k){S.showForm[k]=!S.showForm[k];R()}
+function clk(){var n=new Date();document.getElementById('dD').textContent=fd(n)+' ('+dn[n.getDay()]+')';document.getElementById('tD').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function R(){
+document.getElementById('tabs').innerHTML=[['overview','종합 현황'],['projects','프로젝트'],['equipment','자재·장비'],['logistics','물류·차량'],['outbound','도면·출고'],['schedule','일정·D-Day'],['finance','재무'],['people','인력']].map(function(t){return '<button class="tab '+(t[0]===S.tab?'on':'')+'" onclick="S.tab=\''+t[0]+'\';R()">'+t[1]+'</button>'}).join('');
+var h='';
+if(S.tab==='overview')h=rO();
+else if(S.tab==='projects')h=rP();
+else if(S.tab==='equipment')h=rE();
+else if(S.tab==='logistics')h=rL();
+else if(S.tab==='outbound')h='<div id="outbound"></div>';
+else if(S.tab==='schedule')h=rS();
+else if(S.tab==='finance')h=rF();
+else if(S.tab==='people')h=rH();
+else h=rO();
+document.getElementById('app').innerHTML=h;if(S.tab==='outbound')Logistics.mount(document.getElementById('outbound'),S,sv);sv();}
+
+function rO(){
+var ap=S.projects.filter(function(p){return p.status==="진행중"}).length;
+var tb2=S.projects.reduce(function(s,p){return s+Number(p.budget)},0);
+var de=S.equipment.reduce(function(s,e){return s+Number(e.deployed)},0);
+var te=S.equipment.reduce(function(s,e){return s+Number(e.total)},0);
+var rv=S.vehicles.filter(function(v){return v.status==="운행중"}).length;
+var ddl=S.projects.map(function(p){return Object.assign({},p,{dn:dd(p.dDay)})}).filter(function(p){return p.dn>0&&p.dn<=120}).sort(function(a,b){return a.dn-b.dn});
+return '<div class="grid g4">'+mt("활성 프로젝트",ap+"/"+S.projects.length+"건","","#059669")+mt("총 수주액",(tb2/100).toFixed(1)+"억","","#2563eb")+mt("장비 가동률",(te?Math.round(de/te*100):0)+"%",de+"/"+te+"대","#d97706")+mt("차량 운행",rv+"대","총 "+S.vehicles.length+"대","#7c3aed")+'</div><div class="grid g2" style="margin-top:12px"><div class="cd"><div class="cd-t">📅 D-Day 임박</div>'+
+(ddl.length?ddl.slice(0,5).map(function(p){return '<div class="rw"><div><div style="font-size:13px;font-weight:500">'+p.name+'</div><div style="font-size:11px;color:var(--t3)">'+p.location+'</div></div>'+bg("D-"+p.dn,dc(p.dn),"#fff")+'</div>'}).join(''):'<div class="empty">없음</div>')+
+'</div><div class="cd"><div class="cd-t">⏰ 오늘 긴급</div>'+
+(S.schedule.filter(function(s){return s.urgent}).length?S.schedule.filter(function(s){return s.urgent}).map(function(s){return '<div class="rw" style="justify-content:flex-start;gap:8px"><span style="font-size:12px;font-weight:500;color:var(--t2);min-width:40px">'+s.time+'</span>'+bg(s.type,tb(s.type),"#fff")+'<span style="font-size:12px;flex:1">'+s.task+'</span></div>'}).join(''):'<div class="empty">없음</div>')+
+'</div><div class="cd"><div class="cd-t">👷 인력</div>'+
+S.people.slice(0,5).map(function(p){return '<div class="rw"><span style="font-size:13px">'+p.name+' <span style="color:var(--t3);font-size:11px">'+p.role+'</span></span>'+bg(p.status,sb(p.status),sf(p.status))+'</div>'}).join('')+
+'</div><div class="cd"><div class="cd-t">🚛 차량 운행</div>'+
+S.vehicles.filter(function(v){return v.status==="운행중"}).map(function(v){return '<div class="rw"><span style="font-size:13px;font-weight:500">'+v.name+' <span style="color:var(--t3);font-size:11px">'+v.driver+'</span></span><span style="font-size:12px;color:var(--t2)">'+v.dest+'</span></div>'}).join('')+
+'</div></div>';}
+
+function projForm(){return '<div class="form"><div class="form-title">새 프로젝트 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'project\')">✕ 닫기</button></div><div class="form-grid"><div class="fg"><label>프로젝트명 *</label><input id="pn"></div><div class="fg"><label>발주처 *</label><input id="pc"></div><div class="fg"><label>상태</label><select id="ps"><option>입찰중</option><option>계약완료</option><option>진행중</option><option>완료</option></select></div><div class="fg"><label>우선순위</label><select id="pp"><option value="high">긴급</option><option value="mid" selected>보통</option><option value="low">일반</option></select></div><div class="fg"><label>단계</label><select id="ph"><option>제안서작성</option><option>계약협의</option><option>설계확정</option><option>자재준비</option><option>설치준비</option><option>설치중</option><option>운영중</option><option>철거</option></select></div><div class="fg"><label>D-Day *</label><input type="date" id="pd"></div><div class="fg"><label>예산(백만원)</label><input type="number" id="pb"></div><div class="fg"><label>투입인력(명)</label><input type="number" id="pt"></div><div class="fg"><label>장소</label><input id="pl"></div><div class="fg"><label>진행률(%)</label><input type="number" id="pr" min="0" max="100"></div><div class="fg form-full"><label>시설물 유형</label><select id="pit"><option value="">-- 선택 후 입력란에 추가 --</option><option>TFS 40m</option><option>TFS 30m</option><option>TFS 25m</option><option>ALU-HALL 20m</option><option>MQ 텐트</option><option>그랜드스탠드</option><option>모바일 화장실</option></select><input id="pi" placeholder="시설물 상세 (예: TFS 40m×80m 2동)" style="margin-top:6px"></div><div class="fg form-full"><label>비고</label><textarea id="pm" placeholder="메모, 특이사항"></textarea></div><div class="fg form-full"><label>첨부파일</label><div class="file-up"><input type="file" multiple onchange="hf(this,\'pfl\')"><div style="font-size:12px;color:var(--t2)">📎 클릭하여 파일 업로드 (도면, 계약서, PDF 등)</div></div><div class="file-list" id="pfl"></div></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'project\')">취소</button><button class="btn btn-p" onclick="aP()">등록</button></div></div></div>';}
+
+function rP(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">프로젝트 관리</div><button class="btn btn-p" onclick="tf(\'project\')">＋ 새 프로젝트</button></div>';
+if(S.showForm.project)h+=projForm();
+h+='<div class="sbar"><input placeholder="검색..." oninput="S.search.p=this.value;R()" value="'+(S.search.p||'')+'"><select onchange="S.filter.ps=this.value;R()"><option value="">전체 상태</option><option'+(S.filter.ps==='진행중'?' selected':'')+'>진행중</option><option'+(S.filter.ps==='계약완료'?' selected':'')+'>계약완료</option><option'+(S.filter.ps==='입찰중'?' selected':'')+'>입찰중</option><option'+(S.filter.ps==='완료'?' selected':'')+'>완료</option></select></div>';
+var fl=S.projects.filter(function(p){if(S.search.p&&p.name.indexOf(S.search.p)<0&&p.client.indexOf(S.search.p)<0)return false;if(S.filter.ps&&p.status!==S.filter.ps)return false;return true});
+h+=fl.map(function(p){var d=dd(p.dDay);return '<div class="cd"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap">'+bg(pl(p.priority),pb(p.priority),"#fff")+bg(p.status,sb(p.status),sf(p.status))+'<span style="font-size:15px;font-weight:600">'+p.name+'</span></div><div style="font-size:12px;color:var(--t2)">'+p.client+' | '+p.location+'</div></div><div style="display:flex;gap:6px;align-items:center">'+bg("D-"+d,dc(d),"#fff")+'<button class="btn-d" onclick="dP('+p.id+')">삭제</button></div></div><div class="grid g4" style="margin-bottom:8px"><div style="font-size:11px;color:var(--t3)">예산<br><span style="font-size:14px;font-weight:500;color:var(--t1)">'+p.budget+'백만</span></div><div style="font-size:11px;color:var(--t3)">단계<br><span style="font-size:14px;font-weight:500;color:var(--t1)">'+p.phase+'</span></div><div style="font-size:11px;color:var(--t3)">투입<br><span style="font-size:14px;font-weight:500;color:var(--t1)">'+p.team+'명</span></div><div style="font-size:11px;color:var(--t3)">D-Day<br><span style="font-size:14px;font-weight:500;color:var(--t1)">'+fd(p.dDay)+'</span></div></div><div style="font-size:11px;color:var(--t3);margin-bottom:4px">시설물: '+p.items+'</div>'+(p.notes?'<div style="font-size:11px;color:var(--t3);margin-bottom:4px">메모: '+p.notes+'</div>':'')+'<div style="display:flex;align-items:center;gap:8px">'+pg(p.progress,p.progress>60?"#059669":p.progress>30?"#2563eb":"#d97706")+'<span style="font-size:12px;font-weight:500">'+p.progress+'%</span></div></div>'}).join('')||(fl.length===0?'<div class="empty">프로젝트 없음</div>':'');
+return h;}
+
+function rE(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">자재·장비 관리</div><button class="btn btn-p" onclick="tf(\'equip\')">＋ 장비 등록</button></div>';
+if(S.showForm.equip)h+='<div class="form"><div class="form-title">장비 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'equip\')">✕</button></div><div class="form-grid"><div class="fg"><label>장비 유형</label><select id="et"><option>TFS 텐트 40m</option><option>TFS 텐트 30m</option><option>TFS 텐트 25m</option><option>ALU-HALL 20m</option><option>MQ 텐트</option><option>그랜드스탠드(천석)</option><option>모바일 화장실</option><option>샤워장</option><option>발전기</option><option>조명타워</option><option>이동식 에어컨</option><option>기타</option></select></div><div class="fg"><label>보유</label><input type="number" id="eT"></div><div class="fg"><label>투입</label><input type="number" id="eD"></div><div class="fg"><label>정비</label><input type="number" id="eM" value="0"></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'equip\')">취소</button><button class="btn btn-p" onclick="aE()">등록</button></div></div></div>';
+var td=S.equipment.reduce(function(s,e){return s+Number(e.deployed)},0),tt=S.equipment.reduce(function(s,e){return s+Number(e.total)},0),tm=S.equipment.reduce(function(s,e){return s+Number(e.maint)},0);
+h+='<div class="grid g3">'+mt("총 장비",tt+"대")+mt("투입중",td+"대","","#059669")+mt("정비중",tm+"대","","#dc2626")+'</div><div class="cd" style="margin-top:12px"><div class="cd-t">장비 현황</div><div style="overflow-x:auto"><table><thead><tr><th>장비</th><th>보유</th><th>투입</th><th>정비</th><th>가용</th><th>가동률</th><th></th></tr></thead><tbody>'+S.equipment.map(function(e){var a=e.total-e.deployed-e.maint;var r=e.total?Math.round(e.deployed/e.total*100):0;return '<tr><td style="font-weight:500">'+e.type+'</td><td>'+e.total+'</td><td>'+bg(e.deployed,"#dcfce7","#166534")+'</td><td>'+(e.maint>0?bg(e.maint,"#fee2e2","#991b1b"):"-")+'</td><td>'+bg(Math.max(0,a),"#dbeafe","#1e40af")+'</td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:50px">'+pg(r,r>70?"#dc2626":"#2563eb")+'</div><span style="font-size:11px">'+r+'%</span></div></td><td><button class="btn-d" onclick="dE('+e.id+')">삭제</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+return h;}
+
+function rL(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">물류·차량 관리</div><button class="btn btn-p" onclick="tf(\'vehicle\')">＋ 차량 등록</button></div>';
+if(S.showForm.vehicle)h+='<div class="form"><div class="form-title">차량 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'vehicle\')">✕</button></div><div class="form-grid"><div class="fg"><label>차량명</label><select id="vn"><option>5톤 카고</option><option>11톤 윙바디</option><option>25톤 트레일러</option><option>지게차 3톤</option><option>지게차 5톤</option><option>크레인 25톤</option><option>크레인 50톤</option><option>크레인 100톤</option><option>고소작업차</option><option>기타</option></select></div><div class="fg"><label>차량번호</label><input id="vp" placeholder="충북 94바 3311"></div><div class="fg"><label>상태</label><select id="vs"><option>대기</option><option>운행중</option><option>정비중</option><option>예약</option></select></div><div class="fg"><label>운전자</label><input id="vd"></div><div class="fg"><label>목적지</label><select id="vt"><option value="">선택</option>'+S.projects.map(function(p){return '<option>'+p.location+'</option>'}).join('')+'<option>진천 본사</option><option>기타</option></select></div><div class="fg"><label>ETA</label><input id="ve" placeholder="14:30"></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'vehicle\')">취소</button><button class="btn btn-p" onclick="aV()">등록</button></div></div></div>';
+var cn={};S.vehicles.forEach(function(v){cn[v.status]=(cn[v.status]||0)+1});
+h+='<div class="grid g4">'+mt("운행중",(cn["운행중"]||0)+"대","","#059669")+mt("대기",(cn["대기"]||0)+"대","","#2563eb")+mt("정비중",(cn["정비중"]||0)+"대","","#dc2626")+mt("예약",(cn["예약"]||0)+"대","","#7c3aed")+'</div><div class="cd" style="margin-top:12px"><div class="cd-t">차량 현황</div>'+S.vehicles.map(function(v){return '<div class="rw"><div><div style="font-size:14px;font-weight:500">'+v.name+'</div><div style="font-size:11px;color:var(--t3)">'+v.plate+'</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+bg(v.status,sb(v.status),sf(v.status))+(v.driver?'<span style="font-size:12px">'+v.driver+'</span>':'')+(v.dest?'<span style="font-size:12px;color:var(--t2)">'+v.dest+'</span>':'')+(v.eta?bg("ETA "+v.eta,"#f3f4f6","#374151"):'')+'<button class="btn-d" onclick="dV('+v.id+')">삭제</button></div></div>'}).join('')+'</div>';
+return h;}
+
+function rS(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">일정·D-Day 관리</div><button class="btn btn-p" onclick="tf(\'sched\')">＋ 일정 추가</button></div>';
+if(S.showForm.sched)h+='<div class="form"><div class="form-title">일정 추가 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'sched\')">✕</button></div><div class="form-grid"><div class="fg"><label>시간</label><input type="time" id="st"></div><div class="fg"><label>유형</label><select id="sy"><option>설치</option><option>준비</option><option>회의</option><option>물류</option><option>설계</option><option>제안</option><option>안전</option><option>기타</option></select></div><div class="fg form-full"><label>내용 *</label><input id="sk" placeholder="일정 내용"></div><div class="fg"><label>긴급</label><select id="su"><option value="0">일반</option><option value="1">긴급(중요)</option></select></div><div class="fg"><label>관련 프로젝트</label><select id="sp"><option value="">선택</option>'+S.projects.map(function(p){return '<option>'+p.name+'</option>'}).join('')+'</select></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'sched\')">취소</button><button class="btn btn-p" onclick="aS()">등록</button></div></div></div>';
+h+='<div class="cd"><div class="cd-t">📋 오늘 일정</div>'+
+(S.schedule.length?S.schedule.sort(function(a,b){return a.time.localeCompare(b.time)}).map(function(s){return '<div class="rw" style="gap:8px"><span style="font-size:13px;font-weight:500;color:var(--t2);min-width:44px">'+s.time+'</span>'+bg(s.type,tb(s.type),"#fff")+'<span style="font-size:13px;flex:1">'+s.task+'</span>'+(s.urgent?bg("중요","#dc2626","#fff"):'')+'<button class="btn-d" onclick="dS('+s.id+')">삭제</button></div>'}).join(''):'<div class="empty">일정 없음</div>')+
+'</div>';
+var ddl=S.projects.map(function(p){return Object.assign({},p,{dn:dd(p.dDay)})}).filter(function(p){return p.dn>0&&p.dn<=120}).sort(function(a,b){return a.dn-b.dn});
+h+='<div class="cd"><div class="cd-t">🔥 D-Day 관리</div>'+
+(ddl.length?ddl.map(function(p){return '<div style="padding:12px 16px;margin-bottom:8px;background:'+(p.dn<=10?'#fef2f2':p.dn<=30?'#fffbeb':'var(--bg2)')+';border-left:3px solid '+dc(p.dn)+';border-radius:0 var(--r) var(--r) 0"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:14px;font-weight:500">'+p.name+'</div><div style="font-size:12px;color:var(--t2)">'+fd(p.dDay)+' | '+p.location+' | '+p.phase+'</div></div><div style="text-align:right"><div style="font-size:24px;font-weight:600;color:'+dc(p.dn)+'">D-'+p.dn+'</div>'+pg(p.progress,dc(p.dn))+'<div style="font-size:11px;color:var(--t3);margin-top:2px">'+p.progress+'%</div></div></div></div>'}).join(''):'<div class="empty">없음</div>')+
+'</div>';
+return h;}
+
+function rF(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">재무 관리</div><button class="btn btn-p" onclick="tf(\'fin\')">＋ 거래 등록</button></div>';
+if(S.showForm.fin)h+='<div class="form"><div class="form-title">거래 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'fin\')">✕</button></div><div class="form-grid"><div class="fg"><label>거래명 *</label><input id="fn"></div><div class="fg"><label>금액(백만원) *</label><input type="number" id="fa"></div><div class="fg"><label>구분</label><select id="fc"><option>매출채권</option><option>매입채무</option><option>경비지출</option><option>입금</option></select></div><div class="fg"><label>상태</label><select id="fs"><option>대기</option><option>청구중</option><option>입금완료</option><option>지급완료</option><option>연체</option></select></div><div class="fg"><label>예정일 *</label><input type="date" id="fd2"></div><div class="fg"><label>관련 프로젝트</label><select><option value="">선택</option>'+S.projects.map(function(p){return '<option>'+p.name+'</option>'}).join('')+'</select></div><div class="fg form-full"><label>첨부 (세금계산서 등)</label><div class="file-up"><input type="file" multiple onchange="hf(this,\'ffl\')"><div style="font-size:12px;color:var(--t2)">📎 파일 업로드</div></div><div class="file-list" id="ffl"></div></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'fin\')">취소</button><button class="btn btn-p" onclick="aF()">등록</button></div></div></div>';
+var rc=S.finance.filter(function(f){return f.cat==="매출채권"}).reduce(function(s,f){return s+Number(f.amount)},0);
+var py=S.finance.filter(function(f){return f.cat==="매입채무"}).reduce(function(s,f){return s+Number(f.amount)},0);
+h+='<div class="grid g3">'+mt("매출채권",(rc/100).toFixed(1)+"억","","#059669")+mt("매입채무",(py/100).toFixed(1)+"억","","#dc2626")+mt("등록 건수",S.finance.length+"건","","#2563eb")+'</div><div class="cd" style="margin-top:12px"><div class="cd-t">거래 내역</div>'+
+(S.finance.length?S.finance.map(function(c){return '<div class="rw"><div><div style="font-size:13px;font-weight:500">'+c.name+'</div><div style="font-size:11px;color:var(--t3)">'+c.cat+' | '+fd(c.due)+'</div></div><div style="display:flex;gap:6px;align-items:center"><span style="font-size:14px;font-weight:500">'+c.amount+'백만</span>'+bg(c.status,c.status==="청구중"||c.status==="입금완료"?"#dcfce7":c.status==="연체"?"#fee2e2":"#fef9c3",c.status==="청구중"||c.status==="입금완료"?"#166534":c.status==="연체"?"#991b1b":"#854d0e")+'<button class="btn-d" onclick="dF('+c.id+')">삭제</button></div></div>'}).join(''):'<div class="empty">거래 없음</div>')+
+'</div>';
+return h;}
+
+function rH(){
+var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">인력 관리</div><button class="btn btn-p" onclick="tf(\'people\')">＋ 인력 등록</button></div>';
+if(S.showForm.people)h+='<div class="form"><div class="form-title">인력 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'people\')">✕</button></div><div class="form-grid"><div class="fg"><label>이름 *</label><input id="hn"></div><div class="fg"><label>직위</label><select id="hr"><option>대표이사</option><option>본부장</option><option>팀장</option><option>과장</option><option>대리</option><option>사원</option><option>현장기사</option><option>운전기사</option><option>일용직</option><option>협력사</option></select></div><div class="fg"><label>소속팀</label><select id="hm"><option>경영지원팀</option><option>재경팀</option><option>영업팀</option><option>설계팀</option><option>설치1팀</option><option>설치2팀</option><option>설치3팀</option><option>현장지원팀</option><option>물류관리1팀</option><option>물류관리2팀</option><option>제작팀</option></select></div><div class="fg"><label>배치현장</label><select id="hs">'+['진천 본사'].concat(S.projects.map(function(p){return p.location})).concat(['외근/출장']).map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></div><div class="fg"><label>상태</label><select id="ht"><option>현장투입</option><option>사무실근무</option><option>운송중</option><option>대기</option><option>교육</option><option>휴가</option></select></div><div class="fg"><label>연락처</label><input id="hp" placeholder="010-1234-5678"></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'people\')">취소</button><button class="btn btn-p" onclick="aH()">등록</button></div></div></div>';
+h+='<div class="grid g4">'+mt("전체",S.people.length+"명")+mt("현장투입",S.people.filter(function(p){return p.status==="현장투입"}).length+"명","","#059669")+mt("사무실",S.people.filter(function(p){return p.status==="사무실근무"}).length+"명","","#2563eb")+mt("기타",S.people.filter(function(p){return p.status!=="현장투입"&&p.status!=="사무실근무"}).length+"명","","#d97706")+'</div><div class="sbar" style="margin-top:12px"><input placeholder="이름 검색..." oninput="S.search.h=this.value;R()" value="'+(S.search.h||'')+'"><select onchange="S.filter.hs=this.value;R()"><option value="">전체</option>'+[].concat(S.people.map(function(p){return p.site})).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(s){return '<option'+(S.filter.hs===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div><div class="cd"><div class="cd-t">인력 목록</div>'+
+S.people.filter(function(p){if(S.search.h&&p.name.indexOf(S.search.h)<0)return false;if(S.filter.hs&&p.site!==S.filter.hs)return false;return true}).map(function(p){return '<div class="rw"><div><div style="font-size:14px;font-weight:500">'+p.name+' <span style="font-size:11px;color:var(--t3)">'+p.role+'</span></div><div style="font-size:11px;color:var(--t2)">'+p.site+(p.phone?' | '+p.phone:'')+'</div></div><div style="display:flex;gap:6px;align-items:center">'+bg(p.status,sb(p.status),sf(p.status))+'<button class="btn-d" onclick="dH('+p.id+')">삭제</button></div></div>'}).join('')||'<div class="empty">없음</div>'+
+'</div>';
+return h;}
+
+// CRUD
+function aP(){var n=document.getElementById('pn').value.trim(),c=document.getElementById('pc').value.trim(),d=document.getElementById('pd').value;if(!n||!c||!d){alert('프로젝트명, 발주처, D-Day 필수');return}S.projects.push({id:ni(),name:n,client:c,status:document.getElementById('ps').value,phase:document.getElementById('ph').value,dDay:d,budget:Number(document.getElementById('pb').value)||0,items:document.getElementById('pi').value,team:Number(document.getElementById('pt').value)||0,location:document.getElementById('pl').value,progress:Number(document.getElementById('pr').value)||0,priority:document.getElementById('pp').value,notes:document.getElementById('pm').value});S.showForm.project=false;R()}
+function dP(id){cfm('프로젝트를 삭제하시겠습니까?',function(){S.projects=S.projects.filter(function(p){return p.id!==id});R()})}
+function aE(){S.equipment.push({id:ni(),type:document.getElementById('et').value,total:Number(document.getElementById('eT').value)||0,deployed:Number(document.getElementById('eD').value)||0,maint:Number(document.getElementById('eM').value)||0});S.showForm.equip=false;R()}
+function dE(id){cfm('장비를 삭제하시겠습니까?',function(){S.equipment=S.equipment.filter(function(e){return e.id!==id});R()})}
+function aV(){S.vehicles.push({id:ni(),name:document.getElementById('vn').value,plate:document.getElementById('vp').value,status:document.getElementById('vs').value,driver:document.getElementById('vd').value,dest:document.getElementById('vt').value,eta:document.getElementById('ve').value});S.showForm.vehicle=false;R()}
+function dV(id){cfm('차량을 삭제하시겠습니까?',function(){S.vehicles=S.vehicles.filter(function(v){return v.id!==id});R()})}
+function aS(){var k=document.getElementById('sk').value.trim();if(!k){alert('내용 필수');return}S.schedule.push({id:ni(),time:document.getElementById('st').value||'09:00',task:k,type:document.getElementById('sy').value,urgent:document.getElementById('su').value==='1'});S.showForm.sched=false;R()}
+function dS(id){cfm('일정을 삭제하시겠습니까?',function(){S.schedule=S.schedule.filter(function(s){return s.id!==id});R()})}
+function aF(){var n=document.getElementById('fn').value.trim(),a=Number(document.getElementById('fa').value),d=document.getElementById('fd2').value;if(!n||!a||!d){alert('거래명, 금액, 예정일 필수');return}S.finance.push({id:ni(),name:n,amount:a,due:d,status:document.getElementById('fs').value,cat:document.getElementById('fc').value});S.showForm.fin=false;R()}
+function dF(id){cfm('거래를 삭제하시겠습니까?',function(){S.finance=S.finance.filter(function(f){return f.id!==id});R()})}
+function aH(){var n=document.getElementById('hn').value.trim();if(!n){alert('이름 필수');return}S.people.push({id:ni(),name:n,role:document.getElementById('hr').value,site:document.getElementById('hs').value,phone:document.getElementById('hp').value,status:document.getElementById('ht').value});S.showForm.people=false;R()}
+function dH(id){cfm('인력을 삭제하시겠습니까?',function(){S.people=S.people.filter(function(p){return p.id!==id});R()})}
+function hf(inp,lid){var l=document.getElementById(lid);if(!l)return;l.innerHTML=Array.from(inp.files).map(function(f){return '<span class="file-tag">'+f.name+' <span class="x" onclick="this.parentElement.remove()">×</span></span>'}).join('')}
+clk();setInterval(clk,30000);R();
+</script>
+
+<!-- Claude AI Assistant Button -->
+<style>
+.claude-fab{position:fixed;bottom:24px;right:80px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;border:none;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 15px rgba(217,119,6,0.4);z-index:999;transition:all .3s;display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.claude-fab:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(217,119,6,0.5);}
+.claude-fab-tip{position:fixed;bottom:82px;right:64px;background:#1e293b;color:#f1f5f9;padding:8px 14px;border-radius:8px;font-size:0.78rem;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,0.2);z-index:999;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;font-family:'Noto Sans KR',sans-serif;}
+.claude-fab:hover+.claude-fab-tip{opacity:1;}
+</style>
+<a class="claude-fab" href="https://claude.ai" target="_blank" rel="noopener noreferrer" title="Claude AI">&#x1F916;</a>
+<div class="claude-fab-tip">Claude AI에게 질문하기</div>
+
+
+
+
+</body>
+</html>
