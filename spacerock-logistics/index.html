@@ -61,7 +61,8 @@ table{width:100%;font-size:13px;border-collapse:collapse}th{padding:8px 10px;tex
 </div>
 <div id="mdl"></div>
 <script src="ocr/tesseract.min.js"></script>
-<script src="logistics.js"></script>
+<script src="geometry.js?v=2"></script>
+<script src="logistics.js?v=2"></script>
 <script>
 var S={tab:'overview',showForm:{},nextId:100,search:{},filter:{},
 projects:[{id:1,name:"검증 현장 A",client:"가상 발주처",status:"진행중",phase:"설치준비",dDay:"2027-01-15",budget:100,items:"검증용 자재",team:2,location:"검증 현장 A",progress:10,priority:"mid"}],
@@ -69,9 +70,18 @@ equipment:[{id:2,type:"가상 프레임",total:60,deployed:5,maint:2,code:"F01",
 vehicles:[{id:4,name:"검증 차량 A",plate:"DEMO-A",status:"대기",driver:"",dest:"",eta:"",capacity:600},{id:5,name:"검증 차량 B",plate:"DEMO-B",status:"대기",driver:"",dest:"",eta:"",capacity:1000}],
 schedule:[],
 finance:[],
-people:[]};
+people:[{id:6,name:"검증 운전자 A",role:"운전기사",site:"검증 창고",status:"대기"},
+{id:7,name:"검증 운전자 B",role:"운전기사",site:"검증 창고",status:"대기"},
+{id:8,name:"검증 작업자 A",role:"현장기사",site:"검증 창고",status:"대기"},
+{id:9,name:"검증 작업자 B",role:"현장기사",site:"검증 창고",status:"대기"}]};
 try{var ld=localStorage.getItem('spacerock-logistics-demo-v1');if(ld)Object.assign(S,JSON.parse(ld))}catch(e){}
-function sv(){try{localStorage.setItem('spacerock-logistics-demo-v1',JSON.stringify(S))}catch(e){}}
+function sv(next){
+  var before = localStorage.getItem('spacerock-logistics-demo-v1');
+  if(before !== (ld ?? null)) throw Error('다른 탭에서 데이터가 변경되었습니다. 새로고침한 뒤 다시 시도하세요.');
+  var value = JSON.stringify(next || S);
+  if(value !== before) localStorage.setItem('spacerock-logistics-demo-v1',value);
+  ld = value;
+}
 var dn=['일','월','화','수','목','금','토'];
 function fd(d){var x=new Date(d);return x.getFullYear()+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+String(x.getDate()).padStart(2,'0')}
 function dd(d){return Math.ceil((new Date(d)-new Date())/864e5)}
@@ -101,7 +111,7 @@ else if(S.tab==='schedule')h=rS();
 else if(S.tab==='finance')h=rF();
 else if(S.tab==='people')h=rH();
 else h=rO();
-document.getElementById('app').innerHTML=h;if(S.tab==='outbound')Logistics.mount(document.getElementById('outbound'),S,sv);sv();}
+document.getElementById('app').innerHTML=h;if(S.tab==='outbound')Logistics.mount(document.getElementById('outbound'),S,sv);try{sv()}catch(e){console.error(e.message)}}
 
 function rO(){
 var ap=S.projects.filter(function(p){return p.status==="진행중"}).length;
@@ -168,7 +178,7 @@ return h;}
 
 function rH(){
 var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:600">인력 관리</div><button class="btn btn-p" onclick="tf(\'people\')">＋ 인력 등록</button></div>';
-if(S.showForm.people)h+='<div class="form"><div class="form-title">인력 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'people\')">✕</button></div><div class="form-grid"><div class="fg"><label>이름 *</label><input id="hn"></div><div class="fg"><label>직위</label><select id="hr"><option>대표이사</option><option>본부장</option><option>팀장</option><option>과장</option><option>대리</option><option>사원</option><option>현장기사</option><option>운전기사</option><option>일용직</option><option>협력사</option></select></div><div class="fg"><label>소속팀</label><select id="hm"><option>경영지원팀</option><option>재경팀</option><option>영업팀</option><option>설계팀</option><option>설치1팀</option><option>설치2팀</option><option>설치3팀</option><option>현장지원팀</option><option>물류관리1팀</option><option>물류관리2팀</option><option>제작팀</option></select></div><div class="fg"><label>배치현장</label><select id="hs">'+['진천 본사'].concat(S.projects.map(function(p){return p.location})).concat(['외근/출장']).map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></div><div class="fg"><label>상태</label><select id="ht"><option>현장투입</option><option>사무실근무</option><option>운송중</option><option>대기</option><option>교육</option><option>휴가</option></select></div><div class="fg"><label>연락처</label><input id="hp" placeholder="010-1234-5678"></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'people\')">취소</button><button class="btn btn-p" onclick="aH()">등록</button></div></div></div>';
+if(S.showForm.people)h+='<div class="form"><div class="form-title">인력 등록 <button class="btn" style="font-size:11px;padding:3px 10px" onclick="tf(\'people\')">✕</button></div><div class="form-grid"><div class="fg"><label>이름 *</label><input id="hn"></div><div class="fg"><label>직위</label><select id="hr"><option>대표이사</option><option>본부장</option><option>팀장</option><option>과장</option><option>대리</option><option>사원</option><option>현장기사</option><option>운전기사</option><option>일용직</option><option>협력사</option></select></div><div class="fg"><label>소속팀</label><select id="hm"><option>경영지원팀</option><option>재경팀</option><option>영업팀</option><option>설계팀</option><option>설치1팀</option><option>설치2팀</option><option>설치3팀</option><option>현장지원팀</option><option>물류관리1팀</option><option>물류관리2팀</option><option>제작팀</option></select></div><div class="fg"><label>배치현장</label><select id="hs">'+['진천 본사'].concat(S.projects.map(function(p){return p.location})).concat(['외근/출장']).map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></div><div class="fg"><label>상태</label><select id="ht"><option>현장투입</option><option>사무실근무</option><option>운송중</option><option>대기</option><option>예약</option><option>교육</option><option>휴가</option></select></div><div class="fg"><label>연락처</label><input id="hp" placeholder="010-1234-5678"></div><div class="form-full" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="tf(\'people\')">취소</button><button class="btn btn-p" onclick="aH()">등록</button></div></div></div>';
 h+='<div class="grid g4">'+mt("전체",S.people.length+"명")+mt("현장투입",S.people.filter(function(p){return p.status==="현장투입"}).length+"명","","#059669")+mt("사무실",S.people.filter(function(p){return p.status==="사무실근무"}).length+"명","","#2563eb")+mt("기타",S.people.filter(function(p){return p.status!=="현장투입"&&p.status!=="사무실근무"}).length+"명","","#d97706")+'</div><div class="sbar" style="margin-top:12px"><input placeholder="이름 검색..." oninput="S.search.h=this.value;R()" value="'+(S.search.h||'')+'"><select onchange="S.filter.hs=this.value;R()"><option value="">전체</option>'+[].concat(S.people.map(function(p){return p.site})).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(s){return '<option'+(S.filter.hs===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div><div class="cd"><div class="cd-t">인력 목록</div>'+
 S.people.filter(function(p){if(S.search.h&&p.name.indexOf(S.search.h)<0)return false;if(S.filter.hs&&p.site!==S.filter.hs)return false;return true}).map(function(p){return '<div class="rw"><div><div style="font-size:14px;font-weight:500">'+p.name+' <span style="font-size:11px;color:var(--t3)">'+p.role+'</span></div><div style="font-size:11px;color:var(--t2)">'+p.site+(p.phone?' | '+p.phone:'')+'</div></div><div style="display:flex;gap:6px;align-items:center">'+bg(p.status,sb(p.status),sf(p.status))+'<button class="btn-d" onclick="dH('+p.id+')">삭제</button></div></div>'}).join('')||'<div class="empty">없음</div>'+
 '</div>';
