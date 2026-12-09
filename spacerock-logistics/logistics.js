@@ -94,6 +94,7 @@ const Logistics = (() => {
   function mount(root, state, save) {
     root.innerHTML = `<div class="cd"><h2>도면·출고</h2><p>합성 데이터 검증판 · PNG 자재표 또는 치수가 표시된 직교 배치를 판독합니다. 산출 수량을 검토한 뒤 차량과 인력을 배정하세요.</p>
       <p>인력 탭에서 운전기사와 현장기사·일용직을 대기 상태로 등록하세요. 차량당 운전기사 1명이 필요합니다.</p>
+      <a class="btn" href="#document-input">엑셀·배차자료 가져오기</a><br>
       <label>산출 방식 <select id="drawing-mode"><option value="auto">자동 확인</option><option value="geometry">선·치수</option><option value="table">자재표</option></select></label>
       <label>도면 PNG <input id="drawing" type="file" accept="image/png"></label>
       <button class="btn" id="sample">샘플 도면 판독</button><button class="btn" id="template">샘플 PNG 저장</button>
@@ -108,6 +109,7 @@ const Logistics = (() => {
       <button class="btn btn-p" id="issue" disabled>출고 확정</button>
       <p role="status" id="out-status"></p><pre id="out-detail" style="white-space:pre-wrap"></pre>
       <button class="btn" id="print-slip" hidden>출고서 인쇄·PDF 저장</button></div>
+      <section id="document-input" aria-label="문서 가져오기">${LogisticsDocuments.markup}</section>
       <div class="cd"><h3>자재 및 차량 설정</h3>
       <label>등록 자재 <select id="out-item"></select></label>
       <label>코드 <input id="out-code" size="4" maxlength="3"></label>
@@ -365,6 +367,12 @@ const Logistics = (() => {
     $('out-item').onchange();
     $('out-vehicle').onchange();
     updateHistory();
+    LogisticsDocuments.mount(root,state,{begin:startRead,apply:(raw,description)=>{
+      $('takeoff').value=raw;
+      source=description;
+      $('drawing-result').textContent=description;
+      status('엑셀 수량을 반영했습니다. 배차 전에 품목과 수량을 확인하세요.');
+    }});
   }
   return {mount, plan};
 })();

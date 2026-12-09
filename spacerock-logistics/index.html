@@ -64,7 +64,9 @@ table{width:100%;font-size:13px;border-collapse:collapse}th{padding:8px 10px;tex
 <div id="mdl"></div>
 <script src="ocr/tesseract.min.js"></script>
 <script src="geometry.js?v=2"></script>
-<script src="logistics.js?v=2"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="documents.js?v=1"></script>
+<script src="logistics.js?v=4"></script>
 <script>
 var guideSimulation=window.parent!==window && new URLSearchParams(location.search).get('guide')==='1';
 if(guideSimulation) document.documentElement.classList.add('guide-simulation');
