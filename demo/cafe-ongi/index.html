@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>카페 온기 · 모바일 메뉴판 (샘플)</title>
+<meta name="description" content="스마트폰에서 바로 열리는 매장 메뉴판 샘플 — 카페 온기">
+<meta name="theme-color" content="#241A14">
+<style>
+  /* ===== ONGI 디자인 토큰 ===== */
+  :root{
+    --espresso:#241A14; --bean:#3B2A1F; --cream:#FFF8EC; --paper:#FBF2E2;
+    --sand:#EBDCC4; --line:#E3D3BA; --coral:#D9532B; --coral-soft:#FBE5DA;
+    --sage:#5C7351; --sage-soft:#E9EFE3;
+    --muted:#8A7864; --ink:#2A1F17;
+    --serif:"Bodoni Moda",Didot,"Playfair Display",Georgia,"Nanum Myeongjo",serif;
+    --sans:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+    padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  }
+  .page{max-width:560px;margin:0 auto;background:var(--cream);position:relative;
+    box-shadow:0 0 0 1px rgba(227,211,186,.6)}
+  @media(min-width:900px){
+    body{background:#EFE3CF}
+    .page{max-width:1040px;box-shadow:0 24px 60px -30px rgba(36,26,20,.5)}
+  }
+
+  /* ===== 표지 ===== */
+  .hero{position:relative;padding:40px 24px 30px;background:
+      radial-gradient(120% 90% at 20% 0%, #4A3527 0%, #2A1E16 55%, #241A14 100%);
+    color:var(--cream);overflow:hidden;border-radius:0 0 22px 22px}
+  .hero::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,248,236,.09) 1px, transparent 1px);
+    background-size:16px 16px;opacity:.7}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;position:relative;gap:12px}
+  .badge-open{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+    background:rgba(92,115,81,.28);color:#CDE3C2;border:1px solid rgba(205,227,194,.35);
+    padding:5px 11px;border-radius:20px;letter-spacing:.02em}
+  .badge-open.closed{background:rgba(217,83,43,.22);color:#F6C3AE;border-color:rgba(246,195,174,.35)}
+  .badge-open i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(205,227,194,.15)}
+  .lang{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:3px;border-radius:20px}
+  .lang button{appearance:none;border:0;background:transparent;color:#C8B49B;font:inherit;font-size:11.5px;
+    font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:16px;cursor:pointer;transition:.15s}
+  .lang button[aria-pressed="true"]{background:var(--cream);color:var(--espresso)}
+  .wordmark{position:relative;margin:26px 0 0;font-family:var(--serif);font-size:clamp(44px,13vw,74px);
+    line-height:.94;letter-spacing:-.02em;font-weight:400}
+  .wordmark em{font-style:normal;color:#E4A88A}
+  .tagline{position:relative;margin:14px 0 0;font-size:13.5px;color:#D6C3AC;letter-spacing:.01em;max-width:34ch;line-height:1.65}
+  .hero-meta{position:relative;display:flex;gap:18px;margin-top:24px;padding-top:16px;
+    border-top:1px solid rgba(255,248,236,.16);font-size:11.5px;color:#BCA894;letter-spacing:.02em;flex-wrap:wrap}
+  .hero-meta b{display:block;color:var(--cream);font-size:12.5px;letter-spacing:0;margin-top:2px;font-weight:600}
+
+  /* ===== 카테고리 탭 ===== */
+  nav.cats{position:sticky;top:0;z-index:30;background:rgba(255,248,236,.94);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .cats-in{max-width:560px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cats-in::-webkit-scrollbar{display:none}
+  @media(min-width:900px){.cats-in{max-width:1040px}}
+  .cats a{flex:none;text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;
+    padding:7px 13px;border-radius:18px;border:1px solid transparent;white-space:nowrap;transition:.15s}
+  .cats a:hover{color:var(--ink);border-color:var(--line)}
+  .cats a.on{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+
+  /* ===== 오늘의 추천 ===== */
+  .pick{margin:20px 18px 6px;padding:16px 18px;border-radius:16px;background:var(--coral-soft);
+    border:1px solid #F2CBBA;display:flex;gap:14px;align-items:center}
+  .pick .ico{width:44px;height:44px;border-radius:12px;background:var(--coral);color:#fff;display:grid;
+    place-items:center;font-size:20px;flex:none}
+  .pick b{display:block;font-size:11px;letter-spacing:.12em;color:#B0441F;text-transform:uppercase}
+  .pick p{margin:2px 0 0;font-size:14px;font-weight:700;color:#7A2C10;letter-spacing:-.2px}
+  .pick span{display:block;font-size:12px;color:#A05334;margin-top:2px}
+
+  /* ===== 메뉴 ===== */
+  section.menu{padding:8px 18px 4px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 6px}
+  .sec-head h2{font-family:var(--serif);font-size:22px;margin:0;font-weight:400;letter-spacing:-.01em}
+  .sec-head .en{font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .sec-head::after{content:"";flex:1;height:1px;background:var(--line);transform:translateY(-4px)}
+  .sec-desc{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+
+  .item{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:13px 0;
+    border-bottom:1px dashed var(--line);align-items:baseline}
+  .item:last-child{border-bottom:0}
+  .item .nm{grid-column:1;grid-row:1;font-size:15px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .item .nm .en{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+  .item .ds{grid-column:1;grid-row:2;font-size:12.5px;color:#7C6A57;margin-top:1px}
+  .price{grid-column:2;grid-row:1 / span 2;align-self:start;font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+    text-align:right;font-variant-numeric:tabular-nums}
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;text-transform:uppercase}
+  .t-hot{background:#FBE0D3;color:#B8421C}
+  .t-new{background:var(--sage-soft);color:#415A38}
+  .t-vegan{background:#E7F0E0;color:#3F6B33}
+  .t-season{background:#F5E7C6;color:#8A6414}
+  .item.sold .nm,.item.sold .price{color:#B4A491;text-decoration:line-through}
+
+  /* ===== 매장 안내 ===== */
+  .store{margin:34px 18px 0;border-radius:18px;border:1px solid var(--line);background:var(--paper);padding:20px}
+  .store h2{font-family:var(--serif);font-size:20px;margin:0 0 14px;font-weight:400}
+  .srow{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+  .srow:first-of-type{border-top:0}
+  .srow dt{color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.02em;margin:0}
+  .srow dd{margin:0}
+  .srow dd b{font-weight:700}
+  .hours{display:grid;gap:3px}
+  .hours span{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+  .hours span i{font-style:normal;color:var(--muted)}
+  .tip{margin-top:14px;font-size:12px;color:#8A7864;background:#fff;border:1px dashed var(--line);
+    border-radius:10px;padding:10px 12px;line-height:1.6}
+  .tip b{color:var(--bean)}
+
+  footer{margin:28px 18px 0;padding:18px 0 6px;border-top:1px solid var(--line);
+    font-size:11px;color:#A8967F;line-height:1.8;text-align:center}
+  footer b{color:var(--muted)}
+
+  /* ===== 하단 고정 바 ===== */
+  .bar{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,248,236,.96);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;justify-content:center}
+  .bar a,.bar button{flex:1;max-width:200px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    text-decoration:none;font:inherit;font-size:13.5px;font-weight:700;padding:11px 10px;border-radius:12px;
+    border:1px solid var(--line);background:#fff;color:var(--bean);cursor:pointer}
+  .bar .main{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+
+  /* ===== 넓은 화면: 2단 ===== */
+  @media(min-width:900px){
+    .hero{padding:56px 48px 40px;border-radius:0 0 26px 26px}
+    .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:0 40px;padding:0 30px;align-items:start}
+    .store{position:sticky;top:70px;margin:26px 0 0}
+    .menu{padding:8px 18px 4px}
+    .bar{display:none}
+    body{padding-bottom:40px}
+    .item{grid-template-columns:1fr auto}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-top">
+      <span class="badge-open" id="openBadge"><i></i><span id="openText">영업 중</span></span>
+      <div class="lang" role="group" aria-label="언어 선택">
+        <button type="button" data-lang="kr" aria-pressed="true">KR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1 class="wordmark">ON<em>G</em>I</h1>
+    <p class="tagline" data-kr="천천히 식는 커피, 그리고 조금 느린 아침. 마포 골목의 작은 카페 온기입니다."
+       data-en="Coffee that cools slowly, and a slightly slower morning. A small cafe in the alleys of Mapo.">천천히 식는 커피, 그리고 조금 느린 아침. 마포 골목의 작은 카페 온기입니다.</p>
+    <div class="hero-meta">
+      <div><span data-kr="영업시간" data-en="Hours">영업시간</span><b>09:00 – 21:00</b></div>
+      <div><span data-kr="브레이크타임" data-en="Break">브레이크타임</span><b>15:00 – 16:00</b></div>
+      <div><span data-kr="라스트오더" data-en="Last order">라스트오더</span><b>20:30</b></div>
+    </div>
+  </header>
+
+  <nav class="cats" aria-label="메뉴 분류">
+    <div class="cats-in" id="cats">
+      <a href="#signature" class="on" data-kr="시그니처" data-en="Signature">시그니처</a>
+      <a href="#coffee" data-kr="커피" data-en="Coffee">커피</a>
+      <a href="#noncoffee" data-kr="논커피" data-en="Not coffee">논커피</a>
+      <a href="#brunch" data-kr="브런치" data-en="Brunch">브런치</a>
+      <a href="#dessert" data-kr="디저트" data-en="Dessert">디저트</a>
+    </div>
+  </nav>
+
+  <div class="pick">
+    <div class="ico" aria-hidden="true">☕</div>
+    <div>
+      <b data-kr="오늘의 추천" data-en="Today's pick">오늘의 추천</b>
+      <p data-kr="온기 라떼 + 바스크 치즈케이크" data-en="ONGI Latte + Basque cheesecake">온기 라떼 + 바스크 치즈케이크</p>
+      <span data-kr="13,300원 · 오후 2시 이전 주문 시 아메리카노 1,000원 할인" data-en="₩13,300 · ₩1,000 off Americano before 2 PM">13,300원 · 오후 2시 이전 주문 시 아메리카노 1,000원 할인</span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <main>
+      <section class="menu" id="signature">
+        <div class="sec-head"><h2 data-kr="시그니처" data-en="Signature">시그니처</h2><span class="en">Signature</span></div>
+        <p class="sec-desc" data-kr="온기에서만 맛볼 수 있는 세 잔. 직접 끓인 흑당과 매일 굽는 크림을 씁니다."
+           data-en="Three cups you will only find here. House-made black sugar and cream baked daily.">온기에서만 맛볼 수 있는 세 잔. 직접 끓인 흑당과 매일 굽는 크림을 씁니다.</p>
+
+        <div class="item">
+          <div class="nm"><span data-kr="온기 라떼" data-en="ONGI Latte">온기 라떼</span>
+            <span class="tag t-hot">인기</span><span class="en">Hot / Iced</span></div>
+          <div class="ds" data-kr="직접 끓인 흑당, 에스프레소 2샷, 부드러운 우유 거품" data-en="House black sugar, double espresso, silky milk foam">직접 끓인 흑당, 에스프레소 2샷, 부드러운 우유 거품</div>
+          <div class="price">5,800</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="소금 크림 라떼" data-en="Sea-salt Cream Latte">소금 크림 라떼</span>
+            <span class="tag t-new">신메뉴</span></div>
+          <div class="ds" data-kr="천일염을 올린 크림과 진한 라떼, 짭짤한 마무리" data-en="Sea-salt cream over rich latte, a savoury finish">천일염을 올린 크림과 진한 라떼, 짭짤한 마무리</div>
+          <div class="price">6,200</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="흑임자 아인슈페너" data-en="Black Sesame Einspänner">흑임자 아인슈페너</span></div>
+          <div class="ds" data-kr="볶은 흑임자 크림을 두껍게 올린 콜드브루" data-en="Cold brew topped with thick roasted sesame cream">볶은 흑임자 크림을 두껍게 올린 콜드브루</div>
+          <div class="price">6,800</div>
+        </div>
+      </section>
+
+      <section class="menu" id="coffee">
+        <div class="sec-head"><h2 data-kr="커피" data-en="Coffee">커피</h2><span class="en">Coffee</span></div>
+        <p class="sec-desc" data-kr="매주 바뀌는 스페셜티 원두를 당일 로스팅해 내립니다. 디카페인으로 바꿀 수 있습니다(+500원)."
+           data-en="Weekly rotating specialty beans, roasted in house. Decaf available (+₩500).">매주 바뀌는 스페셜티 원두를 당일 로스팅해 내립니다. 디카페인으로 바꿀 수 있습니다(+500원).</p>
+
+        <div class="item">
+          <div class="nm"><span data-kr="아메리카노" data-en="Americano">아메리카노</span><span class="en">Hot / Iced</span></div>
+          <div class="ds" data-kr="오늘의 원두: 에티오피아 싱글 오리진 (산미 · 꽃향)" data-en="Today's bean: Ethiopia single origin (floral, bright)">오늘의 원두: 에티오피아 싱글 오리진 (산미 · 꽃향)</div>
+          <div class="price">4,500</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="카페 라떼" data-en="Cafe Latte">카페 라떼</span></div>
+          <div class="ds" data-kr="고소한 우유와 균형 잡힌 에스프레소" data-en="Nutty milk with balanced espresso">고소한 우유와 균형 잡힌 에스프레소</div>
+          <div class="price">5,000</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="플랫 화이트" data-en="Flat White">플랫 화이트</span></div>
+          <div class="ds" data-kr="우유를 줄이고 진하게, 잔은 작게" data-en="Less milk, more coffee, smaller cup">우유를 줄이고 진하게, 잔은 작게</div>
+          <div class="price">5,300</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="콜드브루" data-en="Cold Brew">콜드브루</span></div>
+          <div class="ds" data-kr="12시간 저온 추출, 깔끔한 단맛" data-en="12-hour cold extraction, clean sweetness">12시간 저온 추출, 깔끔한 단맛</div>
+          <div class="price">5,500</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="더치 오렌지" data-en="Dutch Orange">더치 오렌지</span></div>
+          <div class="ds" data-kr="콜드브루에 생오렌지즙, 여름 한정" data-en="Cold brew with fresh orange juice, summer only">콜드브루에 생오렌지즙, 여름 한정</div>
+          <div class="price">6,300</div>
+        </div>
+        <div class="item sold">
+          <div class="nm"><span data-kr="핸드드립 (스페셜티)" data-en="Pour-over (Specialty)">핸드드립 (스페셜티)</span><span class="tag t-season">품절</span></div>
+          <div class="ds" data-kr="오늘 원두 소진 — 내일 오전 준비됩니다" data-en="Sold out today — back tomorrow morning">오늘 원두 소진 — 내일 오전 준비됩니다</div>
+          <div class="price">6,000</div>
+        </div>
+      </section>
+
+      <section class="menu" id="noncoffee">
+        <div class="sec-head"><h2 data-kr="논커피" data-en="Not coffee">논커피</h2><span class="en">Non-coffee</span></div>
+        <div class="item">
+          <div class="nm"><span data-kr="제주 유자차" data-en="Jeju Citron Tea">제주 유자차</span></div>
+          <div class="ds" data-kr="수제 유자청, 뜨겁게 또는 얼음 가득" data-en="House citron marmalade, hot or over ice">수제 유자청, 뜨겁게 또는 얼음 가득</div>
+          <div class="price">5,800</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="밀크 티" data-en="Milk Tea">밀크 티</span></div>
+          <div class="ds" data-kr="홍차 잎을 우려 만든 진한 밀크티" data-en="Strong milk tea brewed from loose black tea">홍차 잎을 우려 만든 진한 밀크티</div>
+          <div class="price">5,500</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="진저 레몬티" data-en="Ginger Lemon Tea">진저 레몬티</span><span class="tag t-season">시즌</span></div>
+          <div class="ds" data-kr="생강을 졸인 시럽과 레몬, 겨울 한정" data-en="Reduced ginger syrup with lemon, winter only">생강을 졸인 시럽과 레몬, 겨울 한정</div>
+          <div class="price">6,000</div>
+        </div>
+      </section>
+
+      <section class="menu" id="brunch">
+        <div class="sec-head"><h2 data-kr="브런치" data-en="Brunch">브런치</h2><span class="en">Brunch</span></div>
+        <p class="sec-desc" data-kr="매일 11:00 – 15:00 · 빵은 매일 아침 직접 굽습니다. 조리 시간 10–15분."
+           data-en="Daily 11:00 – 15:00 · Bread baked every morning. 10–15 min to prepare.">매일 11:00 – 15:00 · 빵은 매일 아침 직접 굽습니다. 조리 시간 10–15분.</p>
+        <div class="item">
+          <div class="nm"><span data-kr="아보카도 토스트" data-en="Avocado Toast">아보카도 토스트</span><span class="tag t-vegan">비건 가능</span></div>
+          <div class="ds" data-kr="통밀 사워도우, 아보카도, 방울토마토, 올리브오일" data-en="Whole-wheat sourdough, avocado, cherry tomato, olive oil">통밀 사워도우, 아보카도, 방울토마토, 올리브오일</div>
+          <div class="price">11,000</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="에그 베네딕트" data-en="Eggs Benedict">에그 베네딕트</span></div>
+          <div class="ds" data-kr="수란 2개, 수제 홀랜대즈 소스, 베이컨" data-en="Two poached eggs, house hollandaise, bacon">수란 2개, 수제 홀랜대즈 소스, 베이컨</div>
+          <div class="price">13,500</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="크로크무슈" data-en="Croque Monsieur">크로크무슈</span></div>
+          <div class="ds" data-kr="햄과 그뤼예르 치즈, 베샤멜, 샐러드 곁들임" data-en="Ham, Gruyère, béchamel, side salad">햄과 그뤼예르 치즈, 베샤멜, 샐러드 곁들임</div>
+          <div class="price">12,000</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="리코타 팬케이크" data-en="Ricotta Pancakes">리코타 팬케이크</span><span class="tag t-hot">인기</span></div>
+          <div class="ds" data-kr="메이플 시럽과 버터, 3장" data-en="Maple syrup and butter, three pieces">메이플 시럽과 버터, 3장</div>
+          <div class="price">12,500</div>
+        </div>
+      </section>
+
+      <section class="menu" id="dessert">
+        <div class="sec-head"><h2 data-kr="디저트" data-en="Dessert">디저트</h2><span class="en">Dessert</span></div>
+        <div class="item">
+          <div class="nm"><span data-kr="바스크 치즈케이크" data-en="Basque Cheesecake">바스크 치즈케이크</span><span class="tag t-hot">인기</span></div>
+          <div class="ds" data-kr="진한 크림치즈, 겉은 살짝 태워서" data-en="Rich cream cheese, lightly burnt top">진한 크림치즈, 겉은 살짝 태워서</div>
+          <div class="price">7,500</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="말차 롤케이크" data-en="Matcha Roll Cake">말차 롤케이크</span></div>
+          <div class="ds" data-kr="우지 말차 시트, 생크림 듬뿍" data-en="Uji matcha sponge with fresh cream">우지 말차 시트, 생크림 듬뿍</div>
+          <div class="price">7,000</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="휘낭시에 (2pc)" data-en="Financier (2pc)">휘낭시에 (2pc)</span></div>
+          <div class="ds" data-kr="버터와 아몬드, 갓 구운 것" data-en="Butter and almond, freshly baked">버터와 아몬드, 갓 구운 것</div>
+          <div class="price">3,000</div>
+        </div>
+        <div class="item">
+          <div class="nm"><span data-kr="비건 브라우니" data-en="Vegan Brownie">비건 브라우니</span><span class="tag t-vegan">비건</span></div>
+          <div class="ds" data-kr="달걀·유제품 없이, 카카오 70%" data-en="No egg or dairy, 70% cacao">달걀·유제품 없이, 카카오 70%</div>
+          <div class="price">4,500</div>
+        </div>
+      </section>
+
+      <section class="menu" style="padding-bottom:10px">
+        <p class="tip">
+          <b data-kr="알레르기 안내" data-en="Allergens">알레르기 안내</b> —
+          <span data-kr="우유·밀·달걀·견과류를 사용합니다. 원산지와 알레르기 정보는 카운터에서 확인할 수 있습니다. 테이크아웃 시 개인 텀블러 사용 시 500원 할인."
+                data-en="Contains milk, wheat, egg and nuts. Full allergen and origin details at the counter. ₩500 off with your own tumbler.">우유·밀·달걀·견과류를 사용합니다. 원산지와 알레르기 정보는 카운터에서 확인할 수 있습니다. 테이크아웃 시 개인 텀블러 사용 시 500원 할인.</span>
+        </p>
+      </section>
+    </main>
+
+    <aside class="store" id="store">
+      <h2 data-kr="찾아오시는 길" data-en="Visit us">찾아오시는 길</h2>
+      <dl style="margin:0">
+        <div class="srow"><dt data-kr="주소" data-en="Address">주소</dt>
+          <dd><b data-kr="서울 마포구 성미산로 12길 8, 1층" data-en="1F, 8 Seongmisan-ro 12-gil, Mapo-gu, Seoul">서울 마포구 성미산로 12길 8, 1층</b><br>
+            <span style="color:var(--muted);font-size:12px" data-kr="홍대입구역 3번 출구 도보 7분" data-en="7 min walk from Hongik Univ. Stn. Exit 3">홍대입구역 3번 출구 도보 7분</span></dd></div>
+        <div class="srow"><dt data-kr="영업시간" data-en="Hours">영업시간</dt>
+          <dd class="hours">
+            <span><i data-kr="월 – 금" data-en="Mon – Fri">월 – 금</i><b>09:00 – 21:00</b></span>
+            <span><i data-kr="토 – 일" data-en="Sat – Sun">토 – 일</i><b>10:00 – 21:00</b></span>
+            <span><i data-kr="브레이크" data-en="Break">브레이크</i><b>15:00 – 16:00</b></span>
+          </dd></div>
+        <div class="srow"><dt data-kr="전화" data-en="Phone">전화</dt>
+          <dd><a href="tel:0200000000" style="color:var(--bean)">02-0000-0000</a></dd></div>
+        <div class="srow"><dt data-kr="주차" data-en="Parking">주차</dt>
+          <dd data-kr="건물 뒤편 2대 (30분 무료) · 성미산로 공영주차장 3분" data-en="2 spots behind the building (30 min free) · public lot 3 min away">건물 뒤편 2대 (30분 무료) · 성미산로 공영주차장 3분</dd></div>
+        <div class="srow"><dt data-kr="포장" data-en="Takeout">포장</dt>
+          <dd data-kr="전 메뉴 포장 가능 · 텀블러 500원 할인" data-en="All items to go · ₩500 off with a tumbler">전 메뉴 포장 가능 · 텀블러 500원 할인</dd></div>
+        <div class="srow"><dt data-kr="와이파이" data-en="Wi-Fi">와이파이</dt>
+          <dd><b>ongi_guest</b> / <span style="font-variant-numeric:tabular-nums">12340000</span></dd></div>
+        <div class="srow"><dt data-kr="단체" data-en="Groups">단체</dt>
+          <dd data-kr="6인 이상·대관 문의는 전화로" data-en="For 6+ guests or buyouts, please call">6인 이상·대관 문의는 전화로</dd></div>
+      </dl>
+      <p class="tip" data-kr="<b>이 화면은 샘플입니다.</b> 실제 매장 정보·사진·메뉴로 바꿔 제작해 드립니다. QR을 바꾸면 종이 메뉴판을 다시 인쇄하지 않아도 가격을 고칠 수 있습니다."
+         data-en="<b>This is a sample page.</b> We rebuild it with your store's own info, photos and menu. Change a price here and your printed QR stays the same."><b>이 화면은 샘플입니다.</b> 실제 매장 정보·사진·메뉴로 바꿔 제작해 드립니다. QR을 바꾸면 종이 메뉴판을 다시 인쇄하지 않아도 가격을 고칠 수 있습니다.</p>
+    </aside>
+  </div>
+
+  <footer>
+    <b>카페 온기</b> · 사업자등록번호 000-00-00000 · 대표 김온기<br>
+    <span data-kr="이 페이지는 스마트비즈 랩의 모바일 메뉴판 샘플입니다. 등장하는 상호·주소·연락처는 모두 예시입니다."
+          data-en="A mobile menu sample by SmartBiz Lab. All names, addresses and numbers are fictional.">이 페이지는 스마트비즈 랩의 모바일 메뉴판 샘플입니다. 등장하는 상호·주소·연락처는 모두 예시입니다.</span>
+  </footer>
+</div>
+
+<div class="bar">
+  <a href="tel:0200000000">☎ <span data-kr="전화" data-en="Call">전화</span></a>
+  <a href="#store" data-kr="🕑 매장 안내" data-en="🕑 Info">🕑 매장 안내</a>
+  <button class="main" type="button" id="shareBtn">↗ <span data-kr="공유" data-en="Share">공유</span></button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 1) 영업 중 / 영업 종료 표시 */
+  function paintOpen() {
+    var now = new Date();
+    var h = now.getHours() + now.getMinutes() / 60;
+    var day = now.getDay(); // 0=일
+    var open = (day === 0 || day === 6) ? 10 : 9;
+    var isOpen = h >= open && h < 21 && !(h >= 15 && h < 16);
+    var badge = document.getElementById("openBadge");
+    var text = document.getElementById("openText");
+    var en = document.body.getAttribute("data-lang") === "en";
+    badge.classList.toggle("closed", !isOpen);
+    text.textContent = isOpen ? (en ? "Open now" : "지금 영업 중")
+                              : (h < open ? (en ? "Opens " + open + ":00" : open + "시 오픈")
+                                          : (en ? "Closed" : "오늘 영업 종료"));
+  }
+
+  /* 2) 한/영 전환 */
+  var langBtns = document.querySelectorAll(".lang button");
+  function setLang(lang) {
+    document.body.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "en" ? "en" : "ko");
+    document.querySelectorAll("[data-kr]").forEach(function (node) {
+      var v = node.getAttribute(lang === "en" ? "data-en" : "data-kr");
+      if (v !== null) {
+        if (v.indexOf("<b>") >= 0) node.innerHTML = v; else node.textContent = v;
+      }
+    });
+    langBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+    paintOpen();
+  }
+  langBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+  });
+
+  /* 3) 카테고리 스크롤 표시 */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".cats a"));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = sections.indexOf(e.target);
+        links.forEach(function (a, j) { a.classList.toggle("on", i === j); });
+      });
+    }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  }
+
+  /* 4) 공유 (모바일 브라우저) */
+  document.getElementById("shareBtn").addEventListener("click", function () {
+    var data = { title: "카페 온기", text: "카페 온기 메뉴판", url: location.href };
+    if (navigator.share) { navigator.share(data).catch(function () {}); }
+    else { location.hash = "#signature"; }
+  });
+
+  /* 5) 매장 안내 앵커 연결 */
+  document.querySelectorAll('.bar a[href="#store"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      document.querySelector(".store").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  paintOpen();
+})();
+</script>
+</body>
+</html>
