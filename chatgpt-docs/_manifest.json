@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "visibility": "public",
-  "updated_at": "2026-11-14T04:12:00+09:00",
+  "updated_at": "2026-12-29T20:30:00+09:00",
   "documents": [
     {
       "document_id": "github-usage-guide",
@@ -50,6 +50,18 @@
       "assets": [],
       "publication": "github-pages",
       "public_url": "https://sjbaik0431.github.io/chatgpt-docs/2026/fukuoka-taiwan-group-budget/"
+    },
+    {
+      "document_id": "songsong-tour-2027",
+      "title": "송송이의 월드 투어 미션",
+      "path": "chatgpt-docs/2026/songsong-tour/index.html",
+      "category": "travel",
+      "visibility": "public",
+      "created_at": "2026-12-29T20:30:00+09:00",
+      "updated_at": "2026-12-29T20:30:00+09:00",
+      "assets": [],
+      "publication": "github-pages",
+      "public_url": "https://sjbaik0431.github.io/chatgpt-docs/2026/songsong-tour/"
     }
   ]
 }
